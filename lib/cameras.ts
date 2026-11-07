@@ -6,7 +6,7 @@ export const CAMERAS: LabCamera[] = rawCameras as LabCamera[];
 /** Top-level city chips per country — district detail lives in search + dossier. */
 export const TOP_CITIES: Record<"FR" | "DZ", string[]> = {
   FR: ["Paris", "Lyon", "Marseille", "Lille", "Nantes", "Toulouse"],
-  DZ: ["Alger", "Oran", "Constantine", "Annaba", "Béjaïa", "Sétif", "Tlemcen"],
+  DZ: ["Alger", "Oran", "Constantine", "Annaba", "Béjaïa", "Blida", "Sétif", "Tlemcen"],
 };
 
 export function citiesFor(country: CameraFilters["country"]): string[] {

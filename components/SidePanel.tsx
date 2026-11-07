@@ -309,6 +309,12 @@ export default function SidePanel({
                 : `Publicly indexed by Shodan on ${selected.indexedAt}. Default credentials reported in the public dataset.`}
             </p>
 
+            {userPos && (
+              <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-secondary">
+                From you — {distanceKm(userPos, selected) < 1 ? "<1" : Math.round(distanceKm(userPos, selected))} km
+              </p>
+            )}
+
             {/* live view — honest answer to « can I see the camera? » : never */}
             <div className="border-l-2 border-rule-strong pl-3">
               <p className="font-mono text-[8px] uppercase tracking-[0.22em] text-ink-muted">

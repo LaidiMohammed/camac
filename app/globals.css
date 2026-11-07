@@ -100,6 +100,23 @@ body {
   background: #fbf9f1;
 }
 
+/* graticule-coloured labels on distance rings */
+.ring-label {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  background: rgba(243, 239, 230, 0.88);
+  border: 1px solid var(--color-rule-strong);
+  color: var(--color-ink-muted);
+  padding: 0 4px;
+  border-radius: 2px;
+  white-space: nowrap;
+}
+.ring-label--accent {
+  color: var(--color-secondary);
+  border-color: var(--color-secondary);
+}
+
 @keyframes pin-drop {
   from {
     opacity: 0;

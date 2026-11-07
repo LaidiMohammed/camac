@@ -32,11 +32,22 @@ function pickStep(zoom: number): number {
   return 0.25;
 }
 
+function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
 export default function MapView({ cameras, selectedId, onSelect, focus, userPos }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
   const userLayerRef = useRef<L.LayerGroup | null>(null);
+  const detailLayerRef = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -49,8 +60,8 @@ export default function MapView({ cameras, selectedId, onSelect, focus, userPos 
       scrollWheelZoom: false,
       zoomControl: true,
     });
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
-      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
       maxZoom: 19,
     }).addTo(map);
 
@@ -88,6 +99,7 @@ export default function MapView({ cameras, selectedId, onSelect, focus, userPos 
     draw();
 
     layerRef.current = L.layerGroup().addTo(map);
+    detailLayerRef.current = L.layerGroup().addTo(map);
     mapRef.current = map;
 
     return () => {
@@ -97,6 +109,7 @@ export default function MapView({ cameras, selectedId, onSelect, focus, userPos 
       mapRef.current = null;
       layerRef.current = null;
       userLayerRef.current = null;
+      detailLayerRef.current = null;
     };
   }, []);
 
@@ -124,6 +137,63 @@ export default function MapView({ cameras, selectedId, onSelect, focus, userPos 
       marker.addTo(layer);
     });
   }, [cameras, selectedId]);
+
+  /* distance rings around the selected entry + « you » to entry line — never anything else moves */
+  useEffect(() => {
+    const layer = detailLayerRef.current;
+    const map = mapRef.current;
+    if (!layer || !map) return;
+    layer.clearLayers();
+    const sel = cameras.find((c) => c.id === selectedId);
+    if (!sel) return;
+
+    for (const km of [1, 5, 10]) {
+      L.circle([sel.lat, sel.lng], {
+        radius: km * 1000,
+        color: "#b8ae99",
+        weight: 1,
+        opacity: 0.9,
+        dashArray: "4 6",
+        fillOpacity: 0,
+      }).addTo(layer);
+      // small label at the top edge of the ring
+      const deg = (km * 1000) / 111_320; // 1 degree latitude ≈ 111.32 km
+      L.marker([sel.lat + deg, sel.lng], {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<span class="ring-label">${km} km</span>`,
+          iconSize: [44, 16],
+          iconAnchor: [22, 8],
+        }),
+      }).addTo(layer);
+    }
+
+    if (userPos) {
+      const d = haversineKm(userPos, sel);
+      const line = L.polyline(
+        [
+          [userPos.lat, userPos.lng],
+          [sel.lat, sel.lng],
+        ],
+        { color: "#3B5A6B", weight: 2, dashArray: "6 6", opacity: 0.9 },
+      );
+      line.addTo(layer);
+      const midLat = (userPos.lat + sel.lat) / 2;
+      const midLng = (userPos.lng + sel.lng) / 2;
+      L.marker([midLat, midLng], {
+        interactive: false,
+        keyboard: false,
+        icon: L.divIcon({
+          className: "",
+          html: `<span class="ring-label ring-label--accent">${d < 1 ? "<1" : Math.round(d)} km</span>`,
+          iconSize: [52, 16],
+          iconAnchor: [26, 8],
+        }),
+      }).addTo(layer);
+    }
+  }, [cameras, selectedId, userPos]);
 
   /* user position marker — browser geolocation, never transmitted anywhere */
   useEffect(() => {
