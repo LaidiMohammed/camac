@@ -1,0 +1,20 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+
+# Divers
+.DS_Store
+Thumbs.db
+*.log
+.vercel
+
+# Env & secrets — jamais commitées
+.env
+.env.*
+!.env.example

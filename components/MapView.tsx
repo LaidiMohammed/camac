@@ -1,0 +1,128 @@
+"use client";
+
+import { useEffect, useMemo, useRef } from "react";
+import L from "leaflet";
+import { entryNumeral, STATUS_META } from "@/lib/cameras";
+import type { LabCamera } from "@/lib/types";
+
+export interface MapFocus {
+  lat: number;
+  lng: number;
+  zoom: number;
+  nonce: number;
+}
+
+interface MapViewProps {
+  cameras: LabCamera[];
+  selectedId: string | null;
+  onSelect: (id: string) => void;
+  focus: MapFocus | null;
+}
+
+function pickStep(zoom: number): number {
+  if (zoom < 6) return 2;
+  if (zoom < 8) return 1;
+  if (zoom < 10) return 0.5;
+  return 0.25;
+}
+
+export default function MapView({ cameras, selectedId, onSelect, focus }: MapViewProps) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<L.Map | null>(null);
+  const layerRef = useRef<L.LayerGroup | null>(null);
+  const onSelectRef = useRef(onSelect);
+  onSelectRef.current = onSelect;
+
+  /* init map once */
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+    const map = L.map(containerRef.current, {
+      center: [46.7, 2.35],
+      zoom: 6,
+      scrollWheelZoom: false,
+      zoomControl: true,
+    });
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png", {
+      attribution: "&copy; OpenStreetMap contributors &copy; CARTO",
+      maxZoom: 19,
+    }).addTo(map);
+
+    /* graticule — 0.5px rules drawn on an SVG, always visible */
+    const container = map.getContainer();
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute(
+      "style",
+      "position:absolute;top:0;left:0;z-index:450;pointer-events:none;overflow:hidden;",
+    );
+    container.appendChild(svg);
+
+    const draw = () => {
+      const size = map.getSize();
+      const bounds = map.getBounds();
+      const step = pickStep(map.getZoom());
+      svg.setAttribute("width", String(size.x));
+      svg.setAttribute("height", String(size.y));
+      svg.style.width = `${size.x}px`;
+      svg.style.height = `${size.y}px`;
+      let html = "";
+      const west = Math.floor(bounds.getWest() / step) * step;
+      for (let lng = west; lng <= bounds.getEast(); lng += step) {
+        const x = map.latLngToContainerPoint([0, lng]).x;
+        html += `<line x1="${x}" y1="0" x2="${x}" y2="${size.y}" stroke="#b8ae99" stroke-width="0.5" stroke-opacity="0.75" stroke-dasharray="1 3"/>`;
+      }
+      const south = Math.floor(bounds.getSouth() / step) * step;
+      for (let lat = south; lat <= bounds.getNorth(); lat += step) {
+        const y = map.latLngToContainerPoint([lat, 0]).y;
+        html += `<line x1="0" y1="${y}" x2="${size.x}" y2="${y}" stroke="#b8ae99" stroke-width="0.5" stroke-opacity="0.75" stroke-dasharray="1 3"/>`;
+      }
+      svg.innerHTML = html;
+    };
+    map.on("move zoom viewreset resize", draw);
+    draw();
+
+    layerRef.current = L.layerGroup().addTo(map);
+    mapRef.current = map;
+
+    return () => {
+      map.off("move zoom viewreset resize", draw);
+      svg.remove();
+      map.remove();
+      mapRef.current = null;
+      layerRef.current = null;
+    };
+  }, []);
+
+  /* rebuild pins when the filtered set / selection changes */
+  useEffect(() => {
+    const layer = layerRef.current;
+    const map = mapRef.current;
+    if (!layer || !map) return;
+    layer.clearLayers();
+    cameras.forEach((cam, i) => {
+      const selected = cam.id === selectedId;
+      const delay = i < 20 ? i * 30 : 0;
+      const icon = L.divIcon({
+        className: "",
+        html: `<span class="atlas-pin ${cam.status}${selected ? " selected" : ""}" style="--d:${delay}ms" aria-hidden="true">${entryNumeral(cam.id)}</span>`,
+        iconSize: [30, 30],
+        iconAnchor: [15, 15],
+      });
+      const marker = L.marker([cam.lat, cam.lng], {
+        icon,
+        title: `${cam.id} — ${cam.district}, ${cam.city} (${STATUS_META[cam.status].label})`,
+        keyboard: true,
+      });
+      marker.on("click", () => onSelectRef.current(cam.id));
+      marker.addTo(layer);
+    });
+  }, [cameras, selectedId]);
+
+  /* external focus requests (recenter) */
+  useEffect(() => {
+    if (!focus || !mapRef.current) return;
+    mapRef.current.setView([focus.lat, focus.lng], focus.zoom, { animate: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus?.nonce]);
+
+  return <div ref={containerRef} className="absolute inset-0" aria-label="Map of indexed cameras" />;
+}
