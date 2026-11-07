@@ -1,5 +1,5 @@
 {
-  "name": "atlas-suite",
+  "name": "camac",
   "version": "0.1.0",
   "private": true,
   "description": "Atlas — OSINT map of publicly indexed IP cameras (lab dataset by default). No device is accessed by this tool.",
