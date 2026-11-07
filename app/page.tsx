@@ -12,7 +12,7 @@ export default function Home() {
         <div className="mx-auto flex h-16 w-full max-w-[1400px] items-center justify-between px-6">
           <a href="/" className="flex items-baseline gap-3">
             <span className="font-display text-3xl font-black leading-none tracking-tight">
-              ATLAS<span className="text-accent">.</span>
+              CAMAC<span className="text-accent">.</span>
             </span>
             <span className="hidden font-mono text-[9px] uppercase tracking-[0.25em] text-ink-muted sm:inline">
               OSINT &middot; public data &middot; France
@@ -66,12 +66,12 @@ export default function Home() {
               </p>
             </div>
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent">03 — What Atlas does not do</p>
+              <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-accent">03 — What Camac does not do</p>
               <h2 className="mt-2 font-display text-lg font-semibold tracking-tight">
                 It does not knock
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                Atlas never accesses, scans, authenticates to or interacts with any
+                Camac never accesses, scans, authenticates to or interacts with any
                 device. No stream is shown. No credential is tried. The map shows what
                 has already been seen — nothing more.
               </p>
@@ -90,7 +90,7 @@ export default function Home() {
             {LEGAL_NOTE}
           </p>
           <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-muted">
-            ATLAS — module C · Security Suite · Leaflet + OpenStreetMap · CARTO Positron
+            CAMAC — module C · Security Suite · Leaflet + OpenStreetMap · CARTO Positron
           </p>
         </div>
       </footer>

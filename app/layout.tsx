@@ -15,7 +15,7 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Atlas — Exposed cameras, mapped",
+  title: "Camac — Exposed cameras, mapped",
   description:
     "A field guide to what is already publicly indexed: OSINT mapping of exposed IP cameras in France. Public sources or a fictitious lab dataset. No device is accessed by this tool.",
   icons: { icon: "/icon.svg" },

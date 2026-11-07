@@ -1,11 +1,11 @@
 > Repo : `LaidiMohammed/camac` (repo privé ; ex-`atlas-suite`) — module C de la Security Suite.
-> La marque produit reste **ATLAS** (wordmark, copy) : `camac` est le nom du repo/projet/dossier.
+> La marque produit reste **CAMAC** (wordmark, copy) : `camac` est le nom du repo/projet/dossier.
 
-# ATLAS — cartographie OSINT de caméras IP exposées
+# CAMAC — cartographie OSINT de caméras IP exposées
 
 *Module C de la Security Suite — dossier &amp; carte, pas un tableau de bord de surveillance.*
 
-Atlas carte ce qui est **déjà publiquement indexé** (ou un dataset fictif de lab).
+Camac carte ce qui est **déjà publiquement indexé** (ou un dataset fictif de lab).
 Aucun appareil n'est interrogé, testé, accédé ou interagi. Aucune image ni flux réel de caméra n'est affiché.
 
 ## Ce que c'est

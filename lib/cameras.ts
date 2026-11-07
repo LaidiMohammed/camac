@@ -40,7 +40,7 @@ export function entryNumeral(id: string): string {
 
 export function cameraToMarkdown(cam: LabCamera): string {
   const status = STATUS_META[cam.status];
-  return `# ATLAS — Entry ${cam.id}
+  return `# CAMAC — Entry ${cam.id}
 
 **Device:** ${cam.device}
 **Location:** ${cam.district}, ${cam.city}
@@ -50,7 +50,7 @@ export function cameraToMarkdown(cam: LabCamera): string {
 **Indexed:** ${cam.indexedAt}
 **Source:** ${cam.source === "lab" ? "fictitious lab dataset (TEST-NET range — no real device exists)" : "Shodan (public index)"}
 
-> Atlas maps indexed public data (or a fictitious lab dataset). No device is accessed, scanned, or interacted with by this tool.
+> Camac maps indexed public data (or a fictitious lab dataset). No device is accessed, scanned, or interacted with by this tool.
 
 Method note: ${
     cam.source === "lab"
