@@ -87,7 +87,7 @@ function exportDossier(cam: LabCamera) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `atlas-${cam.id.toLowerCase()}.md`;
+  a.download = `camac-${cam.id.toLowerCase()}.md`;
   a.click();
   URL.revokeObjectURL(url);
 }

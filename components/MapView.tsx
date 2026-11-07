@@ -103,7 +103,7 @@ export default function MapView({ cameras, selectedId, onSelect, focus }: MapVie
       const delay = i < 20 ? i * 30 : 0;
       const icon = L.divIcon({
         className: "",
-        html: `<span class="atlas-pin ${cam.status}${selected ? " selected" : ""}" style="--d:${delay}ms" aria-hidden="true">${entryNumeral(cam.id)}</span>`,
+        html: `<span class="camac-pin ${cam.status}${selected ? " selected" : ""}" style="--d:${delay}ms" aria-hidden="true">${entryNumeral(cam.id)}</span>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
       });

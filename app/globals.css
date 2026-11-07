@@ -48,7 +48,7 @@ body {
 }
 
 /* ---------------------------------------------------------------- pins */
-.atlas-pin {
+.camac-pin {
   width: 30px;
   height: 30px;
   border-radius: 9999px;
@@ -66,14 +66,14 @@ body {
   animation: pin-drop 0.3s cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
   transition: transform 120ms ease-out;
 }
-.atlas-pin:hover {
+.camac-pin:hover {
   transform: scale(1.12);
 }
-.atlas-pin.open { --pin: #b3362a; }
-.atlas-pin.weak { --pin: #a88b3d; }
-.atlas-pin.secured { --pin: #3b5a6b; }
+.camac-pin.open { --pin: #b3362a; }
+.camac-pin.weak { --pin: #a88b3d; }
+.camac-pin.secured { --pin: #3b5a6b; }
 
-.atlas-pin.selected {
+.camac-pin.selected {
   background: var(--color-accent);
   border-color: var(--color-accent);
   color: #f6f3ea;
@@ -101,7 +101,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .atlas-pin { animation: none; }
+  .camac-pin { animation: none; }
   .fade-in { animation: none; }
   * { scroll-behavior: auto !important; }
 }
