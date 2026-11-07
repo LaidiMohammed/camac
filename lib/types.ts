@@ -1,5 +1,6 @@
 export type CameraStatus = "open" | "weak" | "secured";
 export type CameraSource = "lab" | "shodan";
+export type Country = "FR" | "DZ";
 
 export interface LabCamera {
   id: string;
@@ -13,9 +14,11 @@ export interface LabCamera {
   status: CameraStatus;
   indexedAt: string; // ISO date, YYYY-MM-DD
   source: CameraSource;
+  country: Country;
 }
 
 export interface CameraFilters {
+  country: Country | "all";
   city: string | "all";
   device: string | "all";
   status: CameraStatus | "all";
@@ -23,6 +26,7 @@ export interface CameraFilters {
 }
 
 export const DEFAULT_FILTERS: CameraFilters = {
+  country: "all",
   city: "all",
   device: "all",
   status: "all",

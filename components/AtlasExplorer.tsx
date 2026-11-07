@@ -47,7 +47,14 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
   }, []);
 
   const resetView = () =>
-    setFocus({ lat: 46.7, lng: 2.35, zoom: 6, nonce: Date.now() });
+    setFocus({ lat: 33, lng: 2.2, zoom: 4, nonce: Date.now() });
+
+  /* auto-zoom when the country filter changes */
+  useEffect(() => {
+    if (filters.country === "DZ") setFocus({ lat: 27.5, lng: 2.6, zoom: 5, nonce: Date.now() });
+    else if (filters.country === "FR") setFocus({ lat: 46.7, lng: 2.35, zoom: 6, nonce: Date.now() });
+    else setFocus({ lat: 38, lng: 2.2, zoom: 4, nonce: Date.now() });
+  }, [filters.country]);
 
   const locate = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {

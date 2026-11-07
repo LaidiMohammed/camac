@@ -2,10 +2,10 @@
 
 import SearchBar from "./SearchBar";
 import {
-  CITIES,
   DEVICES,
   STATUS_META,
   cameraToMarkdown,
+  citiesFor,
   countByStatus,
 } from "@/lib/cameras";
 import type { CameraFilters, CameraStatus, LabCamera } from "@/lib/types";
@@ -172,7 +172,7 @@ export default function SidePanel({
             onClick={onResetView}
             className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink-muted underline decoration-rule-strong underline-offset-4 transition-colors hover:text-ink"
           >
-            France view
+            Overview
           </button>
         </div>
       </div>
@@ -204,9 +204,21 @@ export default function SidePanel({
       {/* filters */}
       <div className="flex flex-col gap-3 border-t border-rule pt-4">
         <FilterGroup
+          label="Country"
+          allLabel="All"
+          options={[
+            { value: "DZ", label: "Algeria" },
+            { value: "FR", label: "France" },
+          ]}
+          value={filters.country}
+          onSelect={(v) =>
+            onChangeFilters({ ...filters, country: v as CameraFilters["country"], city: "all" })
+          }
+        />
+        <FilterGroup
           label="Place"
           allLabel="All places"
-          options={CITIES.map((c) => ({ value: c, label: c }))}
+          options={citiesFor(filters.country).map((c) => ({ value: c, label: c }))}
           value={filters.city}
           onSelect={(v) => onChangeFilters({ ...filters, city: v })}
         />

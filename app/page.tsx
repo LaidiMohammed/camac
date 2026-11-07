@@ -15,7 +15,7 @@ export default function Home() {
               CAMAC<span className="text-accent">.</span>
             </span>
             <span className="hidden font-mono text-[9px] uppercase tracking-[0.25em] text-ink-muted sm:inline">
-              OSINT &middot; public data &middot; France
+              OSINT &middot; public data &middot; France &amp; Algeria
             </span>
           </a>
           <nav className="flex items-center gap-6 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
@@ -36,8 +36,7 @@ export default function Home() {
               Exposed cameras, mapped.
             </h1>
             <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-ink">
-              A field guide to what is already public: a map of publicly indexed IP
-              cameras in France — and of nothing else.
+              A field guide to what is already public: publicly indexed IP cameras, mapped — in France and Algeria, and nowhere else.
             </p>
           </div>
 

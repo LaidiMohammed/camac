@@ -44,8 +44,8 @@ export default function MapView({ cameras, selectedId, onSelect, focus, userPos 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
     const map = L.map(containerRef.current, {
-      center: [46.7, 2.35],
-      zoom: 6,
+      center: [33, 2.2],
+      zoom: 4,
       scrollWheelZoom: false,
       zoomControl: true,
     });

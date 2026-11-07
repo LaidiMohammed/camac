@@ -3,7 +3,18 @@ import type { CameraFilters, CameraStatus, LabCamera } from "./types";
 
 export const CAMERAS: LabCamera[] = rawCameras as LabCamera[];
 
-export const CITIES = [...new Set(CAMERAS.map((c) => c.city))].sort();
+/** Top-level city chips per country — district detail lives in search + dossier. */
+export const TOP_CITIES: Record<"FR" | "DZ", string[]> = {
+  FR: ["Paris", "Lyon", "Marseille", "Lille", "Nantes", "Toulouse"],
+  DZ: ["Alger", "Oran", "Constantine", "Annaba", "Béjaïa", "Sétif", "Tlemcen"],
+};
+
+export function citiesFor(country: CameraFilters["country"]): string[] {
+  if (country === "all")
+    return [...TOP_CITIES.FR, ...TOP_CITIES.DZ].sort((a, b) => a.localeCompare(b, "fr"));
+  return TOP_CITIES[country];
+}
+
 export const DEVICES = [...new Set(CAMERAS.map((c) => c.device))].sort();
 export const SOURCES: Array<"lab" | "shodan"> = ["lab", "shodan"];
 
@@ -19,6 +30,7 @@ export const STATUS_META: Record<
 export function filterCameras(cameras: LabCamera[], f: CameraFilters): LabCamera[] {
   return cameras.filter(
     (c) =>
+      (f.country === "all" || c.country === f.country) &&
       (f.city === "all" || c.city === f.city) &&
       (f.device === "all" || c.device === f.device) &&
       (f.status === "all" || c.status === f.status) &&

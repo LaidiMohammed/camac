@@ -20,10 +20,10 @@ Aucun appareil n'est interrogé, testé, accédé ou interagi. Aucune image ni f
 
 ## Dataset
 
-`data/lab-cameras.json` — 30 entrées **fictives** (Paris, Lyon, Marseille, Lille, Nantes, Toulouse).
+`data/lab-cameras.json` — **78 entrées fictives** : 30 France (Paris, Lyon, Marseille, Lille, Nantes, Toulouse) + **48 Algérie** (Oran en détail par quartier, Alger, Constantine, Annaba, Béjaïa, Sétif, Tlemcen). Filtrable par pays (All / Algeria / France), par ville, appareil et statut ; recherche libre sur l'index (`/` pour focuser, `GO` pour géocoder un lieu réel).
 IPs en plages de documentation RFC 5737 (`192.0.2.0/24`, `198.51.100.0/24`, `203.0.113.0/24`) — **non routables**, aucun appareil réel n'existe à ces coordonnées.
 
-Champs : `id, city, district, lat, lng, ip, port, device, status, indexedAt, source`.
+Champs : `id, city, district, lat, lng, ip, port, device, status, indexedAt, source, country`.
 
 **Source Shodan (optionnelle)** : une clé free tier pourra alimenter `source: "shodan"` avec indexation datée — jamais activée par défaut, jamais de scraping. Insecam : exclu (ToS + légalité).
 
