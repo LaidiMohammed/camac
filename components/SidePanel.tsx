@@ -1,5 +1,6 @@
 "use client";
 
+import SearchBar from "./SearchBar";
 import {
   CITIES,
   DEVICES,
@@ -19,6 +20,12 @@ interface SidePanelProps {
   onResetView: () => void;
   userPos: { lat: number; lng: number } | null;
   geoError: string | null;
+  query: string;
+  onQuery: (value: string) => void;
+  onSearchPlace: (value: string) => void;
+  placeLabel: string | null;
+  placeError: string | null;
+  clearPlaceResult: () => void;
 }
 
 function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
@@ -115,6 +122,12 @@ export default function SidePanel({
   onResetView,
   userPos,
   geoError,
+  query,
+  onQuery,
+  onSearchPlace,
+  placeLabel,
+  placeError,
+  clearPlaceResult,
 }: SidePanelProps) {
   const counts = countByStatus(shown);
   const nearest =
@@ -177,6 +190,16 @@ export default function SidePanel({
           <span className="text-ink-muted">Press the crosshair to locate yourself</span>
         )}
       </p>
+
+      {/* place & entry search */}
+      <SearchBar
+        query={query}
+        onQuery={onQuery}
+        onSearchPlace={onSearchPlace}
+        placeLabel={placeLabel}
+        placeError={placeError}
+        clearPlaceResult={clearPlaceResult}
+      />
 
       {/* filters */}
       <div className="flex flex-col gap-3 border-t border-rule pt-4">

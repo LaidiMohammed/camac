@@ -90,7 +90,7 @@ export default function Home() {
             {LEGAL_NOTE}
           </p>
           <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-ink-muted">
-            CAMAC — module C · Security Suite · Leaflet + OpenStreetMap · CARTO Positron
+            CAMAC — module C · Security Suite · Leaflet + OpenStreetMap · CARTO Positron · Search by Nominatim © OSM
           </p>
         </div>
       </footer>

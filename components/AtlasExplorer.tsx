@@ -6,6 +6,7 @@ import SidePanel from "./SidePanel";
 import FindingsList from "./FindingsList";
 import { DEFAULT_FILTERS, type CameraFilters, type LabCamera } from "@/lib/types";
 import { filterCameras } from "@/lib/cameras";
+import { geocodePlace } from "@/lib/geocode";
 import type { MapFocus, UserPoint } from "./MapView";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false });
@@ -16,8 +17,21 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
   const [focus, setFocus] = useState<MapFocus | null>(null);
   const [userPos, setUserPos] = useState<UserPoint | null>(null);
   const [geoError, setGeoError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [placeLabel, setPlaceLabel] = useState<string | null>(null);
+  const [placeError, setPlaceError] = useState<string | null>(null);
 
-  const filtered = useMemo(() => filterCameras(cameras, filters), [cameras, filters]);
+  const queryNorm = query.trim().toLowerCase();
+  const matchesQuery = (c: LabCamera) =>
+    !queryNorm ||
+    [c.id, c.city, c.district, c.device, c.status, c.source].some((v) =>
+      v.toLowerCase().includes(queryNorm),
+    );
+  const filtered = useMemo(
+    () => filterCameras(cameras, filters).filter(matchesQuery),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [cameras, filters, query],
+  );
   const selected = useMemo(
     () => filtered.find((c) => c.id === selectedId) ?? cameras.find((c) => c.id === selectedId) ?? null,
     [filtered, cameras, selectedId],
@@ -57,6 +71,18 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
     );
   };
 
+  const searchPlace = async (value: string) => {
+    setPlaceError(null);
+    setPlaceLabel(null);
+    const hit = await geocodePlace(value);
+    if (!hit) {
+      setPlaceError("No place found");
+      return;
+    }
+    setPlaceLabel(hit.label);
+    setFocus({ lat: hit.lat, lng: hit.lng, zoom: 12, nonce: Date.now() });
+  };
+
   const selectAndFocus = (id: string) => {
     setSelectedId(id);
     const cam = cameras.find((c) => c.id === id);
@@ -89,6 +115,15 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
               onResetView={resetView}
               userPos={userPos}
               geoError={geoError}
+              query={query}
+              onQuery={setQuery}
+              onSearchPlace={searchPlace}
+              placeLabel={placeLabel}
+              placeError={placeError}
+              clearPlaceResult={() => {
+                setPlaceLabel(null);
+                setPlaceError(null);
+              }}
             />
           </aside>
         </div>
