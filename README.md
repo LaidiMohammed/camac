@@ -1,3 +1,5 @@
+> Raccourci : **https://camac-app.vercel.app** (alias de production)
+
 > Repo : `LaidiMohammed/camac` (repo privé ; ex-`atlas-suite`) — module C de la Security Suite.
 > La marque produit reste **CAMAC** (wordmark, copy) : `camac` est le nom du repo/projet/dossier.
 

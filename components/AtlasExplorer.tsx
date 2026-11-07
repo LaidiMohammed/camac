@@ -6,7 +6,7 @@ import SidePanel from "./SidePanel";
 import FindingsList from "./FindingsList";
 import { DEFAULT_FILTERS, type CameraFilters, type LabCamera } from "@/lib/types";
 import { filterCameras } from "@/lib/cameras";
-import type { MapFocus } from "./MapView";
+import type { MapFocus, UserPoint } from "./MapView";
 
 const MapView = dynamic(() => import("./MapView"), { ssr: false });
 
@@ -14,6 +14,8 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
   const [filters, setFilters] = useState<CameraFilters>(DEFAULT_FILTERS);
   const [selectedId, setSelectedId] = useState<string | null>(cameras[0]?.id ?? null);
   const [focus, setFocus] = useState<MapFocus | null>(null);
+  const [userPos, setUserPos] = useState<UserPoint | null>(null);
+  const [geoError, setGeoError] = useState<string | null>(null);
 
   const filtered = useMemo(() => filterCameras(cameras, filters), [cameras, filters]);
   const selected = useMemo(
@@ -30,13 +32,29 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const recenter = () => {
-    setFocus({
-      lat: selected?.lat ?? 46.7,
-      lng: selected?.lng ?? 2.35,
-      zoom: selected ? 12 : 6,
-      nonce: Date.now(),
-    });
+  const resetView = () =>
+    setFocus({ lat: 46.7, lng: 2.35, zoom: 6, nonce: Date.now() });
+
+  const locate = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setGeoError("Geolocation unavailable in this browser");
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserPos(p);
+        setGeoError(null);
+        setFocus({ ...p, zoom: 12, nonce: Date.now() });
+      },
+      (err) =>
+        setGeoError(
+          err.code === 1
+            ? "Location permission denied"
+            : "Location unavailable",
+        ),
+      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60_000 },
+    );
   };
 
   const selectAndFocus = (id: string) => {
@@ -55,6 +73,7 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
             selectedId={selectedId}
             onSelect={setSelectedId}
             focus={focus}
+            userPos={userPos}
           />
           <aside
             className="absolute bottom-0 left-0 top-0 z-[500] w-full border-r border-rule bg-paper sm:w-[380px]"
@@ -66,7 +85,10 @@ export default function AtlasExplorer({ cameras }: { cameras: LabCamera[] }) {
               shown={filtered}
               total={cameras.length}
               selected={selected}
-              onRecenter={recenter}
+              onLocate={locate}
+              onResetView={resetView}
+              userPos={userPos}
+              geoError={geoError}
             />
           </aside>
         </div>

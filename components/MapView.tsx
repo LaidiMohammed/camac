@@ -12,11 +12,17 @@ export interface MapFocus {
   nonce: number;
 }
 
+export interface UserPoint {
+  lat: number;
+  lng: number;
+}
+
 interface MapViewProps {
   cameras: LabCamera[];
   selectedId: string | null;
   onSelect: (id: string) => void;
   focus: MapFocus | null;
+  userPos: UserPoint | null;
 }
 
 function pickStep(zoom: number): number {
@@ -26,10 +32,11 @@ function pickStep(zoom: number): number {
   return 0.25;
 }
 
-export default function MapView({ cameras, selectedId, onSelect, focus }: MapViewProps) {
+export default function MapView({ cameras, selectedId, onSelect, focus, userPos }: MapViewProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
+  const userLayerRef = useRef<L.LayerGroup | null>(null);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -89,6 +96,7 @@ export default function MapView({ cameras, selectedId, onSelect, focus }: MapVie
       map.remove();
       mapRef.current = null;
       layerRef.current = null;
+      userLayerRef.current = null;
     };
   }, []);
 
@@ -109,13 +117,45 @@ export default function MapView({ cameras, selectedId, onSelect, focus }: MapVie
       });
       const marker = L.marker([cam.lat, cam.lng], {
         icon,
-        title: `${cam.id} — ${cam.district}, ${cam.city} (${STATUS_META[cam.status].label})`,
+        title: `${cam.id} — ${cam.device} · ${cam.district}, ${cam.city} (${STATUS_META[cam.status].label})`,
         keyboard: true,
       });
       marker.on("click", () => onSelectRef.current(cam.id));
       marker.addTo(layer);
     });
   }, [cameras, selectedId]);
+
+  /* user position marker — browser geolocation, never transmitted anywhere */
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    if (userLayerRef.current) {
+      userLayerRef.current.remove();
+      userLayerRef.current = null;
+    }
+    if (!userPos) return;
+    const icon = L.divIcon({
+      className: "",
+      html: '<span class="camac-you" aria-hidden="true"><span class="camac-you-dot"></span></span>',
+      iconSize: [26, 26],
+      iconAnchor: [13, 13],
+    });
+    const marker = L.marker([userPos.lat, userPos.lng], {
+      icon,
+      interactive: false,
+      keyboard: false,
+      title: "You (browser geolocation)",
+    });
+    const halo = L.circle([userPos.lat, userPos.lng], {
+      radius: 250,
+      color: "#3B5A6B",
+      weight: 1,
+      opacity: 0.65,
+      fillColor: "#3B5A6B",
+      fillOpacity: 0.08,
+    });
+    userLayerRef.current = L.layerGroup([marker, halo]).addTo(map);
+  }, [userPos]);
 
   /* external focus requests (recenter) */
   useEffect(() => {

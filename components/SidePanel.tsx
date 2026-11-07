@@ -15,7 +15,20 @@ interface SidePanelProps {
   shown: LabCamera[];
   total: number;
   selected: LabCamera | null;
-  onRecenter: () => void;
+  onLocate: () => void;
+  onResetView: () => void;
+  userPos: { lat: number; lng: number } | null;
+  geoError: string | null;
+}
+
+function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371;
+  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
+  const dLng = ((b.lng - a.lng) * Math.PI) / 180;
+  const h =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
 }
 
 function Chip({
@@ -98,9 +111,22 @@ export default function SidePanel({
   shown,
   total,
   selected,
-  onRecenter,
+  onLocate,
+  onResetView,
+  userPos,
+  geoError,
 }: SidePanelProps) {
   const counts = countByStatus(shown);
+  const nearest =
+    userPos && shown.length > 0
+      ? shown.reduce(
+          (best, cam) => {
+            const d = distanceKm(userPos, cam);
+            return !best || d < best.d ? { cam, d } : best;
+          },
+          null as { cam: LabCamera; d: number } | null,
+        )
+      : null;
 
   return (
     <div className="flex h-full flex-col gap-4 overflow-y-auto p-6">
@@ -114,20 +140,43 @@ export default function SidePanel({
             The field map
           </h2>
         </div>
-        <button
-          type="button"
-          onClick={onRecenter}
-          aria-label="Recenter map"
-          title="Recenter map"
-          className="rounded-sm border border-rule-strong/60 p-2 text-ink transition-colors hover:border-ink hover:text-accent"
-        >
-          {/* only pictographic icon in the product: locate crosshair */}
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <circle cx="12" cy="12" r="5.5" />
-            <path d="M12 2v4M12 18v4M2 12h4M18 12h4" strokeLinecap="round" />
-          </svg>
-        </button>
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <button
+            type="button"
+            onClick={onLocate}
+            aria-label="Use my location"
+            title="Use my location — browser geolocation, nothing leaves your device"
+            className="rounded-sm border border-rule-strong/60 p-2 text-ink transition-colors hover:border-ink hover:text-accent"
+          >
+            {/* only pictographic icon in the product: locate crosshair */}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+              <circle cx="12" cy="12" r="5.5" />
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4" strokeLinecap="round" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            onClick={onResetView}
+            className="font-mono text-[8px] uppercase tracking-[0.18em] text-ink-muted underline decoration-rule-strong underline-offset-4 transition-colors hover:text-ink"
+          >
+            France view
+          </button>
+        </div>
       </div>
+
+      {/* geo status — answers « where am I » on this map */}
+      <p className="border-t border-rule pt-2 font-mono text-[9px] uppercase leading-relaxed tracking-[0.18em]">
+        {userPos ? (
+          <span className="text-secondary">
+            Located — nearest entry{" "}
+            {nearest ? `${nearest.cam.id} (${nearest.cam.city}) · ${nearest.d < 1 ? "<1" : Math.round(nearest.d)} km` : ""}
+          </span>
+        ) : geoError ? (
+          <span className="text-open">Location unavailable — {geoError}</span>
+        ) : (
+          <span className="text-ink-muted">Press the crosshair to locate yourself</span>
+        )}
+      </p>
 
       {/* filters */}
       <div className="flex flex-col gap-3 border-t border-rule pt-4">
@@ -224,6 +273,17 @@ export default function SidePanel({
                 ? "Fictitious lab entry (TEST-NET range). No real device exists at these coordinates."
                 : `Publicly indexed by Shodan on ${selected.indexedAt}. Default credentials reported in the public dataset.`}
             </p>
+
+            {/* live view — honest answer to « can I see the camera? » : never */}
+            <div className="border-l-2 border-rule-strong pl-3">
+              <p className="font-mono text-[8px] uppercase tracking-[0.22em] text-ink-muted">
+                Live view — none
+              </p>
+              <p className="mt-1 text-[11px] leading-snug text-ink-muted">
+                Camac never displays a camera image. The dossier <em>is</em> the view — what
+                was indexed, when, and how. No feed exists, ever.
+              </p>
+            </div>
 
             <button
               type="button"

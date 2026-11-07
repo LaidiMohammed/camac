@@ -81,6 +81,25 @@ body {
   z-index: 999;
 }
 
+/* the « you » marker — browser geolocation, on-map only */
+.camac-you {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9999px;
+  border: 2px solid #3b5a6b;
+  background: #3b5a6b;
+  box-shadow: 0 0 0 4px rgba(59, 90, 107, 0.22);
+}
+.camac-you-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #fbf9f1;
+}
+
 @keyframes pin-drop {
   from {
     opacity: 0;
