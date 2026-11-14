@@ -1,0 +1,8 @@
+# Dépendances du module d'accès caméra de laboratoire (camac/)
+# Installer : pip install -r requirements-lab.txt
+# Note : rtsp-backchannel est publié en 0.5.x (la borne >=0.2,<0.3 du cahier
+# des charges n'existe pas sur PyPI).
+rtsp-backchannel>=0.5.2,<0.6
+opencv-python>=4.8
+requests>=2.31
+pytest>=8

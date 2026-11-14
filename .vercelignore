@@ -1,0 +1,9 @@
+local/
+**/__pycache__/
+.pytest_cache/
+*.log
+.vercel
+camac/
+docs/
+requirements-lab.txt
+

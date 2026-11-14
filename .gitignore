@@ -20,3 +20,12 @@ Thumbs.db
 !.env.example
 
 .vercel
+
+# Outils locaux de labo (binaires, captures)
+/local/
+
+# Python (labo CAMAC)
+__pycache__/
+*.pyc
+.pytest_cache/
+
