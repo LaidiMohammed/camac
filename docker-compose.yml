@@ -1,0 +1,17 @@
+# CAMAC — laboratoire local : MediaMTX (RTSP -> HLS)
+# Usage : docker compose up -d
+# Puis publier un flux de test :
+#   ffmpeg -re -f lavfi -i testsrc=size=640x480:rate=25 \
+#     -f rtsp rtsp://localhost:8554/mystream
+# Lire : http://localhost:8888/mystream/index.m3u8
+
+services:
+  mediamtx:
+    image: bluenviron/mediamtx:1
+    container_name: camac-mediamtx
+    restart: unless-stopped
+    ports:
+      - "8554:8554/tcp"   # RTSP (entree)
+      - "8888:8888/tcp"   # HLS (sortie navigateur)
+    volumes:
+      - ./config/mediamtx.yml:/mediamtx.yml:ro
